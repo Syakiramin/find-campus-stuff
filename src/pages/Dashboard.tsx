@@ -230,7 +230,7 @@ const Dashboard = () => {
   useEffect(() => {
     const loadClasses = async () => {
       try {
-        const response = await fetch("python-server-lostandfound-main-production.up.railway.app/");
+        const response = await fetch("https://python-server-lostandfound-main-production-2ddc.up.railway.app/");
         if (response.ok) {
           const data = await response.json();
           if (data.classes) {
@@ -329,7 +329,7 @@ const Dashboard = () => {
       const formData = new FormData();
       formData.append("file", file);
 
-      const classifyResponse = await fetch("python-server-lostandfound-main-production.up.railway.app/predict", {
+      const classifyResponse = await fetch("https://python-server-lostandfound-main-production-2ddc.up.railway.app/predict", {
         method: "POST",
         body: formData,
       });
