@@ -61,7 +61,7 @@ const LaporPage = () => {
       const formData = new FormData();
       formData.append("file", file);
 
-      const response = await fetch("http://127.0.0.1:8000/predict", {
+      const response = await fetch("https://python-server-lostandfound-main-production.up.railway.app/predict", {
         method: "POST",
         body: formData,
       });
@@ -108,7 +108,7 @@ const LaporPage = () => {
       const formData = new FormData();
       formData.append("file", imageFile);
 
-      const response = await fetch("http://127.0.0.1:8000/predict", {
+      const response = await fetch("https://python-server-lostandfound-main-production.up.railway.app/predict", {
         method: "POST",
         body: formData,
       });
@@ -152,7 +152,7 @@ const LaporPage = () => {
       // Generate text embedding
       const textForEmbedding = `${item.title} ${item.description || ""} ${item.category || ""} ${item.location_campus || ""}`.trim();
 
-      const textResponse = await fetch("http://127.0.0.1:8000/generate-text-embedding", {
+      const textResponse = await fetch("https://python-server-lostandfound-main-production.up.railway.app/generate-text-embedding", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -172,7 +172,7 @@ const LaporPage = () => {
 
       // Generate image embedding if image exists
       if (item.image_url) {
-        const imageResponse = await fetch("http://127.0.0.1:8000/generate-image-embedding", {
+        const imageResponse = await fetch("https://python-server-lostandfound-main-production.up.railway.app/generate-image-embedding", {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
