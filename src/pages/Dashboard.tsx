@@ -1,20 +1,20 @@
 // src/pages/Dashboard.tsx
 
-import React, { useState, useEffect, useRef, useMemo } from 'react';
-import { Navigate, Link } from 'react-router-dom';
-import { useAuth } from '@/hooks/useAuth';
-import { supabase } from '@/integrations/supabase/client';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
-import { Plus, Search, LogOut, Package, Calendar, MapPin, User, Camera, Shield, AlertCircle, Sparkles } from 'lucide-react';
-import { useToast } from '@/hooks/use-toast';
-import { Tables } from '@/integrations/supabase/types';
+import React, { useState, useEffect, useRef, useMemo } from "react";
+import { Navigate, Link } from "react-router-dom";
+import { useAuth } from "@/hooks/useAuth";
+import { supabase } from "@/integrations/supabase/client";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Plus, Search, LogOut, Package, Calendar, MapPin, User, Camera, Shield, AlertCircle, Sparkles } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
+import { Tables } from "@/integrations/supabase/types";
 
 // Gunakan tipe data yang digenerate dari Supabase
-type Item = Tables<'items'> & {
+type Item = Tables<"items"> & {
   profiles: { full_name: string } | null;
 };
 
@@ -23,56 +23,56 @@ type Item = Tables<'items'> & {
 // Kamus sinonim untuk Bahasa Indonesia
 const synonymDict: Record<string, string[]> = {
   // Dokumen
-  'ktp': ['kartu tanda penduduk', 'identitas', 'id card', 'kartu identitas'],
-  'sim': ['surat izin mengemudi', 'kartu sim', 'surat jalan'],
-  'dokumen': ['surat', 'berkas', 'file', 'dokument'],
-  
+  ktp: ["kartu tanda penduduk", "identitas", "id card", "kartu identitas"],
+  sim: ["surat izin mengemudi", "kartu sim", "surat jalan"],
+  dokumen: ["surat", "berkas", "file", "dokument"],
+
   // Kendaraan
-  'kunci': ['anak kunci', 'key', 'kunci kontak', 'kunci remote', 'remot', 'remote'],
-  'mobil': ['car', 'kendaraan', 'otomotif', 'motor roda empat'],
-  'motor': ['sepeda motor', 'kendaraan roda dua', 'motorcycle'],
-  
+  kunci: ["anak kunci", "key", "kunci kontak", "kunci remote", "remot", "remote"],
+  mobil: ["car", "kendaraan", "otomotif", "motor roda empat"],
+  motor: ["sepeda motor", "kendaraan roda dua", "motorcycle"],
+
   // Elektronik
-  'hp': ['handphone', 'ponsel', 'smartphone', 'telepon', 'gadget', 'hape', 'phone'],
-  'laptop': ['notebook', 'komputer jinjing', 'pc', 'computer'],
-  'tablet': ['ipad', 'tab'],
-  'charger': ['cas', 'casan', 'pengisi daya', 'adapter'],
-  'powerbank': ['power bank', 'batere cadangan', 'batrai portable'],
-  
+  hp: ["handphone", "ponsel", "smartphone", "telepon", "gadget", "hape", "phone"],
+  laptop: ["notebook", "komputer jinjing", "pc", "computer"],
+  tablet: ["ipad", "tab"],
+  charger: ["cas", "casan", "pengisi daya", "adapter"],
+  powerbank: ["power bank", "batere cadangan", "batrai portable"],
+
   // Pakaian & Aksesoris
-  'topi': ['cap', 'hat', 'tudung kepala'],
-  'jaket': ['jacket', 'outer', 'blazer'],
-  'tas': ['ransel', 'backpack', 'kantong', 'bag'],
-  'dompet': ['kantong uang', 'wallet', 'pundi', 'tempat uang'],
-  'kacamata': ['glasses', 'spectacles', 'sunglasses'],
-  'jam': ['arloji', 'watch', 'jam tangan'],
-  'sepatu': ['shoes', 'sandal', 'alas kaki'],
-  
+  topi: ["cap", "hat", "tudung kepala"],
+  jaket: ["jacket", "outer", "blazer"],
+  tas: ["ransel", "backpack", "kantong", "bag"],
+  dompet: ["kantong uang", "wallet", "pundi", "tempat uang"],
+  kacamata: ["glasses", "spectacles", "sunglasses"],
+  jam: ["arloji", "watch", "jam tangan"],
+  sepatu: ["shoes", "sandal", "alas kaki"],
+
   // Warna
-  'hitam': ['black', 'gelap', 'kelam'],
-  'putih': ['white', 'terang'],
-  'merah': ['red', 'merah muda', 'pink'],
-  'biru': ['blue', 'biru muda', 'navy', 'biru tua'],
-  'hijau': ['green', 'hijau muda', 'hijau tua'],
-  'kuning': ['yellow', 'kuning keemasan'],
-  'coklat': ['brown', 'cokelat', 'tan'],
-  
+  hitam: ["black", "gelap", "kelam"],
+  putih: ["white", "terang"],
+  merah: ["red", "merah muda", "pink"],
+  biru: ["blue", "biru muda", "navy", "biru tua"],
+  hijau: ["green", "hijau muda", "hijau tua"],
+  kuning: ["yellow", "kuning keemasan"],
+  coklat: ["brown", "cokelat", "tan"],
+
   // Tempat
-  'parkiran': ['parkir', 'parking', 'tempat parkir', 'area parkir'],
-  'gedung': ['building', 'bangunan'],
-  'kampus': ['universitas', 'kampus', 'sekolah'],
-  'kelas': ['ruang kelas', 'classroom'],
-  'kantin': ['cafeteria', 'tempat makan'],
-  'perpustakaan': ['library', 'perpus'],
-  
+  parkiran: ["parkir", "parking", "tempat parkir", "area parkir"],
+  gedung: ["building", "bangunan"],
+  kampus: ["universitas", "kampus", "sekolah"],
+  kelas: ["ruang kelas", "classroom"],
+  kantin: ["cafeteria", "tempat makan"],
+  perpustakaan: ["library", "perpus"],
+
   // Status
-  'hilang': ['lost', 'kehilangan', 'missing'],
-  'ditemukan': ['found', 'ketemu', 'terfound'],
-  
+  hilang: ["lost", "kehilangan", "missing"],
+  ditemukan: ["found", "ketemu", "terfound"],
+
   // Material
-  'kulit': ['leather', 'kulite'],
-  'plastik': ['plastic'],
-  'logam': ['metal', 'besi', 'baja']
+  kulit: ["leather", "kulite"],
+  plastik: ["plastic"],
+  logam: ["metal", "besi", "baja"],
 };
 
 // Fungsi untuk mendapatkan semua sinonim dari kata
@@ -89,29 +89,25 @@ const getSynonyms = (word: string): string[] => {
 // Fungsi Levenshtein Distance untuk deteksi typo
 const levenshteinDistance = (str1: string, str2: string): number => {
   const matrix: number[][] = [];
-  
+
   for (let i = 0; i <= str2.length; i++) {
     matrix[i] = [i];
   }
-  
+
   for (let j = 0; j <= str1.length; j++) {
     matrix[0][j] = j;
   }
-  
+
   for (let i = 1; i <= str2.length; i++) {
     for (let j = 1; j <= str1.length; j++) {
       if (str2.charAt(i - 1) === str1.charAt(j - 1)) {
         matrix[i][j] = matrix[i - 1][j - 1];
       } else {
-        matrix[i][j] = Math.min(
-          matrix[i - 1][j - 1] + 1,
-          matrix[i][j - 1] + 1,
-          matrix[i - 1][j] + 1
-        );
+        matrix[i][j] = Math.min(matrix[i - 1][j - 1] + 1, matrix[i][j - 1] + 1, matrix[i - 1][j] + 1);
       }
     }
   }
-  
+
   return matrix[str2.length][str1.length];
 };
 
@@ -119,52 +115,55 @@ const levenshteinDistance = (str1: string, str2: string): number => {
 const correctTypo = (word: string, vocabulary: string[]): string => {
   let minDistance = Infinity;
   let correction = word;
-  
-  vocabulary.forEach(vocabWord => {
+
+  vocabulary.forEach((vocabWord) => {
     const distance = levenshteinDistance(word.toLowerCase(), vocabWord.toLowerCase());
     if (distance < minDistance && distance <= 2) {
       minDistance = distance;
       correction = vocabWord;
     }
   });
-  
+
   return correction;
 };
 
 // Fungsi TF-IDF untuk scoring
 const calculateTFIDF = (query: string, documents: Item[]): (Item & { score: number })[] => {
-  const queryTokens = query.toLowerCase().split(/\s+/).filter(t => t.length > 0);
+  const queryTokens = query
+    .toLowerCase()
+    .split(/\s+/)
+    .filter((t) => t.length > 0);
   const expandedTokens = new Set<string>();
-  
+
   // Ekspansi dengan sinonim
-  queryTokens.forEach(token => {
-    getSynonyms(token).forEach(syn => expandedTokens.add(syn));
+  queryTokens.forEach((token) => {
+    getSynonyms(token).forEach((syn) => expandedTokens.add(syn));
   });
-  
-  return documents.map(doc => {
-    const titleText = doc.title?.toLowerCase() || '';
-    const descText = doc.description?.toLowerCase() || '';
-    const categoryText = doc.category?.toLowerCase() || '';
-    const locationText = doc.location_campus?.toLowerCase() || '';
-    
+
+  return documents.map((doc) => {
+    const titleText = doc.title?.toLowerCase() || "";
+    const descText = doc.description?.toLowerCase() || "";
+    const categoryText = doc.category?.toLowerCase() || "";
+    const locationText = doc.location_campus?.toLowerCase() || "";
+
     let score = 0;
-    
+
     // Pencarian dengan sinonim (bobot berbeda)
-    expandedTokens.forEach(token => {
+    expandedTokens.forEach((token) => {
       if (titleText.includes(token)) score += 3;
       if (descText.includes(token)) score += 2;
       if (categoryText.includes(token)) score += 2.5;
       if (locationText.includes(token)) score += 1.5;
     });
-    
+
     // Bonus untuk kecocokan exact
-    queryTokens.forEach(token => {
+    queryTokens.forEach((token) => {
       if (titleText.includes(token)) score += 2;
       if (descText.includes(token)) score += 1.5;
       if (categoryText.includes(token)) score += 1.5;
       if (locationText.includes(token)) score += 1;
     });
-    
+
     return { ...doc, score };
   });
 };
@@ -177,17 +176,17 @@ const Dashboard = () => {
   const [items, setItems] = useState<Item[]>([]);
   const [filteredItems, setFilteredItems] = useState<Item[]>([]);
   const [isLoadingItems, setIsLoadingItems] = useState(true);
-  const [searchQuery, setSearchQuery] = useState('');
-  const [filterType, setFilterType] = useState<string>('semua');
-  const [filterCategory, setFilterCategory] = useState<string>('semua');
-  const [sortBy, setSortBy] = useState<string>('terbaru');
+  const [searchQuery, setSearchQuery] = useState("");
+  const [filterType, setFilterType] = useState<string>("semua");
+  const [filterCategory, setFilterCategory] = useState<string>("semua");
+  const [sortBy, setSortBy] = useState<string>("terbaru");
   const [isSmartSearching, setIsSmartSearching] = useState(false);
   const [useSmartSearch, setUseSmartSearch] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Smart Search specific states
   const [suggestions, setSuggestions] = useState<string[]>([]);
-  const [correctedQuery, setCorrectedQuery] = useState('');
+  const [correctedQuery, setCorrectedQuery] = useState("");
   const [smartSearchScore, setSmartSearchScore] = useState<Record<string, number>>({});
 
   // State untuk menyimpan classes dari API
@@ -197,15 +196,18 @@ const Dashboard = () => {
   // Vocabulary untuk koreksi typo (dibangun dari data items)
   const vocabulary = useMemo(() => {
     const words = new Set<string>();
-    items.forEach(item => {
+    items.forEach((item) => {
       const text = `${item.title} ${item.description} ${item.category} ${item.location_campus}`;
-      text.toLowerCase().split(/\s+/).forEach(word => {
-        if (word.length > 2) words.add(word);
-      });
+      text
+        .toLowerCase()
+        .split(/\s+/)
+        .forEach((word) => {
+          if (word.length > 2) words.add(word);
+        });
     });
-    Object.keys(synonymDict).forEach(key => {
+    Object.keys(synonymDict).forEach((key) => {
       words.add(key);
-      synonymDict[key].forEach(syn => words.add(syn));
+      synonymDict[key].forEach((syn) => words.add(syn));
     });
     return Array.from(words);
   }, [items]);
@@ -213,11 +215,7 @@ const Dashboard = () => {
   const fetchItems = async () => {
     setIsLoadingItems(true);
     try {
-      const { data, error } = await supabase
-        .from('items')
-        .select(`*, profiles!items_user_id_fkey(full_name)`)
-        .eq('moderation_status', 'APPROVED')
-        .order('created_at', { ascending: false });
+      const { data, error } = await supabase.from("items").select(`*, profiles!items_user_id_fkey(full_name)`).eq("moderation_status", "APPROVED").order("created_at", { ascending: false });
       if (error) throw error;
       const itemsData = (data as Item[]) || [];
       setItems(itemsData);
@@ -232,17 +230,17 @@ const Dashboard = () => {
   useEffect(() => {
     const loadClasses = async () => {
       try {
-        const response = await fetch('https://python-server-lostnfound-production.up.railway.app/');
+        const response = await fetch("python-server-lostandfound-main-production.up.railway.app/");
         if (response.ok) {
           const data = await response.json();
           if (data.classes) {
             setAvailableClasses(data.classes);
-            const superCats = ['Elektronik', 'Aksesoris', 'Pakaian', 'Tas & Dompet', 'Buku & Alat Tulis', 'Kendaraan', 'Dokumen', 'Perhiasan', 'Alat Olahraga', 'Lainnya'];
+            const superCats = ["Elektronik", "Aksesoris", "Pakaian", "Tas & Dompet", "Buku & Alat Tulis", "Kendaraan", "Dokumen", "Perhiasan", "Alat Olahraga", "Lainnya"];
             setSuperCategories(superCats);
           }
         }
       } catch (error) {
-        console.error('Error loading classes:', error);
+        console.error("Error loading classes:", error);
       }
     };
     loadClasses();
@@ -256,29 +254,29 @@ const Dashboard = () => {
   useEffect(() => {
     if (useSmartSearch && searchQuery.length > 2) {
       const keywords = new Set<string>();
-      
-      items.forEach(item => {
+
+      items.forEach((item) => {
         const text = `${item.title} ${item.description} ${item.category}`.toLowerCase();
         if (text.includes(searchQuery.toLowerCase())) {
-          text.split(/\s+/).forEach(word => {
+          text.split(/\s+/).forEach((word) => {
             if (word.includes(searchQuery.toLowerCase()) && word.length > 2) {
               keywords.add(word);
             }
           });
         }
       });
-      
+
       // Tambahkan sinonim ke suggestion
       const queryTokens = searchQuery.toLowerCase().split(/\s+/);
-      queryTokens.forEach(token => {
+      queryTokens.forEach((token) => {
         if (token.length > 2) {
           const syns = getSynonyms(token);
-          syns.forEach(syn => {
+          syns.forEach((syn) => {
             if (syn !== token && syn.length > 2) keywords.add(syn);
           });
         }
       });
-      
+
       setSuggestions(Array.from(keywords).slice(0, 6));
     } else {
       setSuggestions([]);
@@ -288,39 +286,37 @@ const Dashboard = () => {
   // Smart Search dengan sinonim dan typo correction
   const performLocalSmartSearch = (query: string) => {
     // 1. Koreksi typo
-    const tokens = query.split(/\s+/).filter(t => t.length > 0);
-    const corrected = tokens.map(token => correctTypo(token, vocabulary)).join(' ');
-    
+    const tokens = query.split(/\s+/).filter((t) => t.length > 0);
+    const corrected = tokens.map((token) => correctTypo(token, vocabulary)).join(" ");
+
     if (corrected !== query && corrected.toLowerCase() !== query.toLowerCase()) {
       setCorrectedQuery(corrected);
     } else {
-      setCorrectedQuery('');
+      setCorrectedQuery("");
     }
-    
+
     // 2. Pencarian dengan TF-IDF dan sinonim
     const scored = calculateTFIDF(corrected || query, items);
-    
+
     // 3. Filter yang memiliki score > 0 dan urutkan
-    const results = scored
-      .filter(item => item.score > 0)
-      .sort((a, b) => b.score - a.score);
-    
+    const results = scored.filter((item) => item.score > 0).sort((a, b) => b.score - a.score);
+
     // 4. Simpan score untuk ditampilkan
     const scoreMap: Record<string, number> = {};
-    results.forEach(item => {
+    results.forEach((item) => {
       scoreMap[item.id] = item.score;
     });
     setSmartSearchScore(scoreMap);
-    
+
     setFilteredItems(results);
-    
-    toast({ 
-      title: "🎯 Smart Search", 
+
+    toast({
+      title: "🎯 Smart Search",
       description: `Ditemukan ${results.length} hasil dengan pencarian cerdas (sinonim & auto-correct).`,
       duration: 3000,
     });
   };
-  
+
   // Image Search menggunakan Python Server
   const handleImageSearch = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -330,66 +326,61 @@ const Dashboard = () => {
     toast({ title: "Mencari dengan gambar..." });
 
     try {
-        const formData = new FormData();
-        formData.append('file', file);
+      const formData = new FormData();
+      formData.append("file", file);
 
-        const classifyResponse = await fetch('https://python-server-lostnfound-production.up.railway.app/predict', {
-            method: 'POST',
-            body: formData,
+      const classifyResponse = await fetch("python-server-lostandfound-main-production.up.railway.app/predict", {
+        method: "POST",
+        body: formData,
+      });
+
+      if (!classifyResponse.ok) {
+        throw new Error("Gagal mengklasifikasi gambar");
+      }
+
+      const classifyData = await classifyResponse.json();
+
+      const allItems = await supabase.from("items").select(`*, profiles!items_user_id_fkey(full_name)`).eq("moderation_status", "APPROVED").order("created_at", { ascending: false });
+
+      if (allItems.error) throw allItems.error;
+
+      const filtered = (allItems.data as Item[]).filter((item) => {
+        const matchClass = classifyData.top1?.class && item.title?.toLowerCase().includes(classifyData.top1.class.toLowerCase());
+        const matchSuperCategory = classifyData.super_category && item.category?.toLowerCase().includes(classifyData.super_category.toLowerCase());
+        const matchDescription = classifyData.top1?.class && item.description?.toLowerCase().includes(classifyData.top1.class.toLowerCase());
+
+        return matchClass || matchSuperCategory || matchDescription;
+      });
+
+      setFilteredItems(filtered);
+      setSearchQuery(`image:${classifyData.top1?.class || "unknown"}`);
+
+      if (filtered.length === 0) {
+        toast({
+          title: "Hasil Pencarian Gambar",
+          description: `Tidak ada data "${classifyData.top1?.class || "unknown"}" ditemukan`,
         });
-
-        if (!classifyResponse.ok) {
-            throw new Error('Gagal mengklasifikasi gambar');
-        }
-
-        const classifyData = await classifyResponse.json();
-        
-        const allItems = await supabase
-            .from('items')
-            .select(`*, profiles!items_user_id_fkey(full_name)`)
-            .eq('moderation_status', 'APPROVED')
-            .order('created_at', { ascending: false });
-
-        if (allItems.error) throw allItems.error;
-
-        const filtered = (allItems.data as Item[]).filter(item => {
-            const matchClass = classifyData.top1?.class && item.title?.toLowerCase().includes(classifyData.top1.class.toLowerCase());
-            const matchSuperCategory = classifyData.super_category && item.category?.toLowerCase().includes(classifyData.super_category.toLowerCase());
-            const matchDescription = classifyData.top1?.class && item.description?.toLowerCase().includes(classifyData.top1.class.toLowerCase());
-            
-            return matchClass || matchSuperCategory || matchDescription;
+      } else {
+        toast({
+          title: "Hasil Pencarian Gambar",
+          description: `Ditemukan ${filtered.length} hasil untuk "${classifyData.top1?.class || "unknown"}"`,
         });
-        
-        setFilteredItems(filtered);
-        setSearchQuery(`image:${classifyData.top1?.class || 'unknown'}`);
-        
-        if (filtered.length === 0) {
-            toast({ 
-                title: "Hasil Pencarian Gambar", 
-                description: `Tidak ada data "${classifyData.top1?.class || 'unknown'}" ditemukan` 
-            });
-        } else {
-            toast({ 
-                title: "Hasil Pencarian Gambar", 
-                description: `Ditemukan ${filtered.length} hasil untuk "${classifyData.top1?.class || 'unknown'}"` 
-            });
-        }
-
+      }
     } catch (error: any) {
-        console.error('Error Image Search:', error);
-        toast({ title: "Error Image Search", description: error.message, variant: "destructive" });
+      console.error("Error Image Search:", error);
+      toast({ title: "Error Image Search", description: error.message, variant: "destructive" });
     } finally {
-        setIsLoadingItems(false);
-        if (fileInputRef.current) {
-            fileInputRef.current.value = '';
-        }
+      setIsLoadingItems(false);
+      if (fileInputRef.current) {
+        fileInputRef.current.value = "";
+      }
     }
   };
 
   const handleSearch = () => {
     if (!searchQuery.trim()) {
       setFilteredItems([]);
-      setCorrectedQuery('');
+      setCorrectedQuery("");
       setSmartSearchScore({});
       return;
     }
@@ -400,13 +391,11 @@ const Dashboard = () => {
       performLocalSmartSearch(searchQuery);
     } else {
       // GUNAKAN REGULAR SEARCH (SQL LIKE)
-      const filtered = items.filter(item =>
-        item.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        item.description?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        item.category?.toLowerCase().includes(searchQuery.toLowerCase())
+      const filtered = items.filter(
+        (item) => item.title.toLowerCase().includes(searchQuery.toLowerCase()) || item.description?.toLowerCase().includes(searchQuery.toLowerCase()) || item.category?.toLowerCase().includes(searchQuery.toLowerCase())
       );
       setFilteredItems(filtered);
-      setCorrectedQuery('');
+      setCorrectedQuery("");
       setSmartSearchScore({});
       toast({ title: "Pencarian", description: `Ditemukan ${filtered.length} hasil.` });
     }
@@ -415,21 +404,21 @@ const Dashboard = () => {
   const applyFilters = () => {
     let filtered = searchQuery ? filteredItems : items;
 
-    if (filterType !== 'semua') {
-      filtered = filtered.filter(item => item.report_type === filterType);
+    if (filterType !== "semua") {
+      filtered = filtered.filter((item) => item.report_type === filterType);
     }
 
-    if (filterCategory !== 'semua') {
-      filtered = filtered.filter(item => item.category === filterCategory);
+    if (filterCategory !== "semua") {
+      filtered = filtered.filter((item) => item.category === filterCategory);
     }
 
     // Apply sorting (skip jika Smart Search aktif karena sudah sorted by score)
     if (!useSmartSearch || !searchQuery) {
       switch (sortBy) {
-        case 'terlama':
+        case "terlama":
           filtered = [...filtered].sort((a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime());
           break;
-        case 'judul':
+        case "judul":
           filtered = [...filtered].sort((a, b) => a.title.localeCompare(b.title));
           break;
         default: // terbaru
@@ -452,9 +441,9 @@ const Dashboard = () => {
 
   const getStatusBadge = (status: string) => {
     switch (status) {
-      case 'OPEN':
+      case "OPEN":
         return <Badge variant="destructive">Terbuka</Badge>;
-      case 'RESOLVED':
+      case "RESOLVED":
         return <Badge variant="secondary">Selesai</Badge>;
       default:
         return <Badge variant="outline">Unknown</Badge>;
@@ -463,10 +452,18 @@ const Dashboard = () => {
 
   const getTypeBadge = (type: string) => {
     switch (type) {
-      case 'HILANG':
-        return <Badge variant="destructive" className="bg-red-100 text-red-800 hover:bg-red-200">Hilang</Badge>;
-      case 'DITEMUKAN':
-        return <Badge variant="secondary" className="bg-emerald-100 text-emerald-800 hover:bg-emerald-200">Ditemukan</Badge>;
+      case "HILANG":
+        return (
+          <Badge variant="destructive" className="bg-red-100 text-red-800 hover:bg-red-200">
+            Hilang
+          </Badge>
+        );
+      case "DITEMUKAN":
+        return (
+          <Badge variant="secondary" className="bg-emerald-100 text-emerald-800 hover:bg-emerald-200">
+            Ditemukan
+          </Badge>
+        );
       default:
         return <Badge variant="outline">Unknown</Badge>;
     }
@@ -480,22 +477,24 @@ const Dashboard = () => {
             <div className="min-w-0 flex-1">
               <h1 className="text-base md:text-xl font-bold truncate">Lost & Found</h1>
               <p className="text-xs md:text-sm text-muted-foreground truncate">
-                Selamat datang, {profile?.full_name || (() => {
-                  const email = user?.email || '';
-                  // Check if email matches ITH student format
-                  const ithMatch = email.match(/^([a-z]+)\.(\d+)@mahasiswa\.ith\.ac\.id$/i);
-                  if (ithMatch) {
-                    // Extract name from email and capitalize properly
-                    const name = ithMatch[1]
-                      .split(/(?=[A-Z])/) // Split at capital letters
-                      .map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
-                      .join(' ');
-                    return name;
-                  }
-                  return email;
-                })()}
+                Selamat datang,{" "}
+                {profile?.full_name ||
+                  (() => {
+                    const email = user?.email || "";
+                    // Check if email matches ITH student format
+                    const ithMatch = email.match(/^([a-z]+)\.(\d+)@mahasiswa\.ith\.ac\.id$/i);
+                    if (ithMatch) {
+                      // Extract name from email and capitalize properly
+                      const name = ithMatch[1]
+                        .split(/(?=[A-Z])/) // Split at capital letters
+                        .map((word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
+                        .join(" ");
+                      return name;
+                    }
+                    return email;
+                  })()}
               </p>
-            </div>  
+            </div>
             <div className="flex items-center gap-2 md:gap-3 flex-shrink-0">
               <Link to="/lapor">
                 <Button size="sm" className="bg-gradient-to-r from-primary to-primary/90">
@@ -509,7 +508,7 @@ const Dashboard = () => {
                   <span className="hidden sm:inline">Profil</span>
                 </Button>
               </Link>
-              {profile?.role === 'ADMIN' && (
+              {profile?.role === "ADMIN" && (
                 <Link to="/admin">
                   <Button variant="outline" size="sm">
                     <Shield className="h-3 w-3 md:h-4 md:w-4 md:mr-2" />
@@ -536,14 +535,14 @@ const Dashboard = () => {
                 placeholder={useSmartSearch ? "Smart Search AI..." : "Cari barang..."}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
+                onKeyDown={(e) => e.key === "Enter" && handleSearch()}
                 className="pl-8 md:pl-10 text-sm md:text-base"
                 disabled={isSmartSearching || isLoadingItems}
               />
-              {isSmartSearching && ( 
+              {isSmartSearching && (
                 <div className="absolute right-8 md:right-10 top-1/2 transform -translate-y-1/2">
                   <div className="animate-spin w-3 h-3 md:w-4 md:h-4 border-2 border-primary border-t-transparent rounded-full"></div>
-                </div> 
+                </div>
               )}
             </div>
             <Button size="sm" onClick={handleSearch} disabled={isSmartSearching || isLoadingItems} className="flex-shrink-0">
@@ -551,23 +550,10 @@ const Dashboard = () => {
               <span className="hidden sm:inline">Cari</span>
               <Search className="h-3 w-3 md:h-4 md:w-4 sm:hidden" />
             </Button>
-            <Button 
-              variant="outline" 
-              size="sm"
-              onClick={() => fileInputRef.current?.click()} 
-              title="Cari dengan gambar" 
-              disabled={isLoadingItems}
-              className="flex-shrink-0"
-            >
+            <Button variant="outline" size="sm" onClick={() => fileInputRef.current?.click()} title="Cari dengan gambar" disabled={isLoadingItems} className="flex-shrink-0">
               <Camera className="h-3 w-3 md:h-4 md:w-4" />
             </Button>
-            <input 
-              type="file" 
-              ref={fileInputRef} 
-              onChange={handleImageSearch} 
-              className="hidden" 
-              accept="image/*" 
-            />
+            <input type="file" ref={fileInputRef} onChange={handleImageSearch} className="hidden" accept="image/*" />
           </div>
 
           {/* Auto-Suggestion - Hanya muncul jika Smart Search dicentang */}
@@ -576,11 +562,7 @@ const Dashboard = () => {
               <div className="flex flex-wrap gap-1.5 md:gap-2 items-center">
                 <span className="text-xs md:text-sm font-medium text-blue-700 flex-shrink-0">💡 Saran:</span>
                 {suggestions.map((sug, idx) => (
-                  <button
-                    key={idx}
-                    onClick={() => setSearchQuery(sug)}
-                    className="px-2 md:px-3 py-1 bg-white text-blue-700 rounded-full text-xs md:text-sm hover:bg-blue-100 border border-blue-300 transition-all hover:scale-105"
-                  >
+                  <button key={idx} onClick={() => setSearchQuery(sug)} className="px-2 md:px-3 py-1 bg-white text-blue-700 rounded-full text-xs md:text-sm hover:bg-blue-100 border border-blue-300 transition-all hover:scale-105">
                     {sug}
                   </button>
                 ))}
@@ -594,7 +576,8 @@ const Dashboard = () => {
               <div className="flex items-start gap-2">
                 <AlertCircle className="text-yellow-600 flex-shrink-0 mt-0.5" size={16} />
                 <span className="text-xs md:text-sm text-gray-700">
-                  Maksud Anda: <button 
+                  Maksud Anda:{" "}
+                  <button
                     onClick={() => {
                       setSearchQuery(correctedQuery);
                       handleSearch();
@@ -611,20 +594,20 @@ const Dashboard = () => {
           {/* Checkbox & Filters */}
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 md:gap-4">
             <div className="flex items-center gap-2 flex-shrink-0">
-              <input 
-                type="checkbox" 
-                id="smartSearch" 
+              <input
+                type="checkbox"
+                id="smartSearch"
                 checked={useSmartSearch}
                 onChange={(e) => {
                   setUseSmartSearch(e.target.checked);
                   // Clear Smart Search states when unchecked
                   if (!e.target.checked) {
-                    setCorrectedQuery('');
+                    setCorrectedQuery("");
                     setSmartSearchScore({});
                     setSuggestions([]);
                   }
                 }}
-                className="rounded border-gray-300 cursor-pointer" 
+                className="rounded border-gray-300 cursor-pointer"
               />
               <label htmlFor="smartSearch" className="text-xs md:text-sm text-muted-foreground cursor-pointer select-none flex items-center gap-1">
                 <Sparkles className="h-3 w-3 text-blue-600" />
@@ -632,7 +615,7 @@ const Dashboard = () => {
                 <span className="sm:hidden">Smart Search AI</span>
               </label>
             </div>
-            
+
             <div className="flex gap-2 flex-wrap w-full sm:w-auto">
               <Select value={filterType} onValueChange={setFilterType}>
                 <SelectTrigger className="w-[calc(50%-4px)] sm:w-auto md:w-40 text-xs md:text-sm">
@@ -652,7 +635,9 @@ const Dashboard = () => {
                 <SelectContent>
                   <SelectItem value="semua">Semua Kategori</SelectItem>
                   {superCategories.map((category) => (
-                    <SelectItem key={category} value={category}>{category}</SelectItem>
+                    <SelectItem key={category} value={category}>
+                      {category}
+                    </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
@@ -679,12 +664,8 @@ const Dashboard = () => {
         ) : displayedItems.length === 0 ? (
           <div className="text-center py-8 md:py-12">
             <Package className="h-12 w-12 md:h-16 md:w-16 mx-auto text-muted-foreground mb-3 md:mb-4" />
-            <h3 className="text-base md:text-lg font-medium mb-2">
-              {searchQuery ? 'Tidak ada hasil ditemukan' : 'Belum ada laporan'}
-            </h3>
-            <p className="text-sm md:text-base text-muted-foreground mb-3 md:mb-4 px-4">
-              {searchQuery ? 'Coba kata kunci berbeda atau aktifkan Smart Search' : 'Mulai laporkan barang hilang atau ditemukan'}
-            </p>
+            <h3 className="text-base md:text-lg font-medium mb-2">{searchQuery ? "Tidak ada hasil ditemukan" : "Belum ada laporan"}</h3>
+            <p className="text-sm md:text-base text-muted-foreground mb-3 md:mb-4 px-4">{searchQuery ? "Coba kata kunci berbeda atau aktifkan Smart Search" : "Mulai laporkan barang hilang atau ditemukan"}</p>
             {!searchQuery && (
               <Link to="/lapor">
                 <Button size="sm">
@@ -702,11 +683,7 @@ const Dashboard = () => {
                 <Card key={item.id} className="overflow-hidden hover:shadow-lg transition-shadow">
                   {item.image_url && (
                     <div className="aspect-video overflow-hidden relative">
-                      <img 
-                        src={item.image_url} 
-                        alt={item.title} 
-                        className="w-full h-full object-cover"
-                      />
+                      <img src={item.image_url} alt={item.title} className="w-full h-full object-cover" />
                       {/* Smart Search Score Badge - Hanya muncul jika Smart Search aktif */}
                       {useSmartSearch && searchQuery && smartSearchScore[item.id] > 0 && (
                         <div className="absolute top-2 right-2 bg-gradient-to-r from-blue-600 to-purple-600 text-white px-2 md:px-3 py-1 rounded-full text-xs font-bold flex items-center gap-1 shadow-lg">
@@ -718,19 +695,13 @@ const Dashboard = () => {
                   )}
                   <CardHeader className="pb-3 p-4 md:p-6">
                     <div className="flex justify-between items-start gap-2">
-                      <CardTitle className="text-base md:text-lg font-semibold line-clamp-2">
-                        {item.title}
-                      </CardTitle>
+                      <CardTitle className="text-base md:text-lg font-semibold line-clamp-2">{item.title}</CardTitle>
                       <div className="flex flex-col gap-1 flex-shrink-0">
                         {getTypeBadge(item.report_type)}
-                        {getStatusBadge(item.status || 'OPEN')}
+                        {getStatusBadge(item.status || "OPEN")}
                       </div>
                     </div>
-                    {item.description && (
-                      <CardDescription className="line-clamp-3 text-xs md:text-sm">
-                        {item.description}
-                      </CardDescription>
-                    )}
+                    {item.description && <CardDescription className="line-clamp-3 text-xs md:text-sm">{item.description}</CardDescription>}
                   </CardHeader>
                   <CardContent className="pt-0 p-4 md:p-6">
                     <div className="space-y-2 md:space-y-3">
@@ -747,18 +718,18 @@ const Dashboard = () => {
                           </Badge>
                         )}
                       </div>
-                      
+
                       <div className="flex items-center justify-between text-xs md:text-sm text-muted-foreground gap-2">
                         <div className="flex items-center gap-1 min-w-0">
                           <User className="h-3 w-3 flex-shrink-0" />
-                          <span className="truncate">{item.profiles?.full_name || 'Anonim'}</span>
+                          <span className="truncate">{item.profiles?.full_name || "Anonim"}</span>
                         </div>
                         <div className="flex items-center gap-1 flex-shrink-0">
                           <Calendar className="h-3 w-3" />
-                          <span className="text-xs">{new Date(item.created_at).toLocaleDateString('id-ID', { day: '2-digit', month: 'short' })}</span>
+                          <span className="text-xs">{new Date(item.created_at).toLocaleDateString("id-ID", { day: "2-digit", month: "short" })}</span>
                         </div>
                       </div>
-                      
+
                       <Link to={`/detail/${item.id}`}>
                         <Button variant="outline" size="sm" className="w-full text-xs md:text-sm">
                           Lihat Detail
@@ -807,7 +778,7 @@ const Dashboard = () => {
                     </div>
                   </div>
                 </div>
-                
+
                 <div className="mt-3 md:mt-4 pt-3 md:pt-4 border-t border-blue-200">
                   <p className="text-xs text-gray-600">
                     <strong>Tips:</strong> Coba ketik "hape", "kantong uang", atau "kunci mobil" - sistem tetap menemukan hasil yang relevan!
